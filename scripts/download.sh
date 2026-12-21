@@ -1,5 +1,23 @@
 #!/usr/bin/env bash
 
+# SonarQube Scan Action
+# Copyright (C) SonarSource Sàrl
+# mailto:contact AT sonarsource DOT com
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 3 of the License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
 source "$(dirname -- "$0")/utils.sh"
 
 VERIFY_CORRECTNESS=false
@@ -28,7 +46,7 @@ parse_arguments() {
 }
 
 verify_download_correctness() {
-  echo "${EXPECTED_SHA} ${TMP_ZIP_PATH}" | sha256sum -c
+  echo "${EXPECTED_SHA} ${TMP_ZIP_PATH}" | sha256sum -c -
   check_status "Checking sha256 failed"
 }
 
@@ -42,8 +60,12 @@ download() {
 
 decompress() {
   echo "Decompressing"
-  unzip -o -d "${INSTALL_PATH}" "${TMP_ZIP_PATH}"
-  check_status "Failed to unzip the archive into '${INSTALL_PATH}'"
+  if [[ "${RUNNER_OS:-}" == "Windows" ]]; then
+    "${SYSTEMROOT:-C:/Windows}/System32/tar.exe" -xf "${TMP_ZIP_PATH}" -C "${INSTALL_PATH}"
+  else
+    unzip -o -d "${INSTALL_PATH}" "${TMP_ZIP_PATH}"
+  fi
+  check_status "Failed to extract the archive into '${INSTALL_PATH}'"
 }
 
 ####################################################################################
